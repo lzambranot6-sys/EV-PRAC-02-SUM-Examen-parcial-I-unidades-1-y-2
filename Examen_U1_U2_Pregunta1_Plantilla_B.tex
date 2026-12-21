@@ -129,12 +129,12 @@
 		\toprule
 		\textbf{Criterio del caso} & \textbf{Monolito modular} & \textbf{SOA (servicios)} & \textbf{Microservicios síncronos} & \textbf{Microservicios con cola de mensajes} \\
 		\midrule
-		Portal saturado que bloquea el envío de lecturas & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		Pasarela de pagos que tarda hasta 25 s & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		Pérdida de señal de 15 a 60 min & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		Actualizar sin detener el sistema & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		Equipo de 3 desarrolladores & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		Costo de operación con 3 servidores & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		Portal saturado que bloquea el envío de lecturas & \guia{No cambia. Los modulos comparten los recursos} & \guia{Resuelve si se aislan los recursos de lecturas.} & \guia{Resuelve al escalar el protal por separado.} & \guia{Revuelve al encolar lecturas y aislar su recepcion.} \\
+		Pasarela de pagos que tarda hasta 25 s & \guia{No cambia si matiene la espera bloqueante.} & \guia{Resuelve si el servicio de pagos aisla la espera.} & \guia{No cambia. El solicitante sigue esperando.} & \guia{Resuelve el bloqueo al procesar pagos en segundo plano.} \\
+		Pérdida de señal de 15 a 60 min & \guia{No cambia, requiere almacenamiento local.} & \guia{No cambia. Sin conexión no llegan las lecturas.} & \guia{No cambia. Las solicitudes necesitan conexión.} & \guia{No cambia sin una cola local en las tabletas.} \\
+		Actualizar sin detener el sistema & \guia{No cambia. Se despliega toda la aplicacion.} & \guia{Resuelve con despliegues independientes y replicas.} & \guia{Resuelve con actualizaciones graduales por servicio.} & \guia{Resuelve con replicas y mensajes pendientes en cola.} \\
+		Equipo de 3 desarrolladores & \guia{Resuelve. Un solo proyecto facilita el mantenimiento.} & \guia{Empeora. Requiere coordinar varios servicios.} & \guia{Empeora. Aumenta las interfaces y pruebas} & \guia{Empeora. Exige administrar colas y reintentos.} \\
+		Costo de operación con 3 servidores & \guia{Resuelve. Requiere menos interfaces.} & \guia{Empeora. Los servicios adicionales consumen recursos.} & \guia{Aumentan los procesos y la supervicion.} & \guia{Empeora. El gestor de mensajes requiere recursos adicionales.} \\
 		\bottomrule
 	\end{tabularx}
 	\renewcommand{\arraystretch}{1}
