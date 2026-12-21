@@ -82,10 +82,10 @@
 \renewcommand{\arraystretch}{1.5}
 \begin{tabularx}{\linewidth}{@{}L{3.6cm}Y@{}}
 	\toprule
-	\textbf{Estudiante:} & \guia{Zambrano Triviño Leonel Leonidas} \\
-	\textbf{Cédula:} & \guia{0959420142} \\
+	\textbf{Estudiante:} &  \\
+	\textbf{Cédula:} &  \\
 	\textbf{Paralelo:} & B \\
-	\textbf{Fecha:} & \guia{21/12/2026} \\
+	\textbf{Fecha:} &  \\
 	\textbf{Docente:} & Gleiston Cicerón Guerrero Ulloa \\
 	\bottomrule
 \end{tabularx}
@@ -129,12 +129,12 @@
 		\toprule
 		\textbf{Criterio del caso} & \textbf{Monolito modular} & \textbf{SOA (servicios)} & \textbf{Microservicios síncronos} & \textbf{Microservicios con cola de mensajes} \\
 		\midrule
-		Portal saturado que bloquea el envío de lecturas & \guia{No cambia. Los modulos comparten los recursos} & \guia{Resuelve si se aislan los recursos de lecturas.} & \guia{Resuelve al escalar el protal por separado.} & \guia{Revuelve al encolar lecturas y aislar su recepcion.} \\
-		Pasarela de pagos que tarda hasta 25 s & \guia{No cambia si matiene la espera bloqueante.} & \guia{Resuelve si el servicio de pagos aisla la espera.} & \guia{No cambia. El solicitante sigue esperando.} & \guia{Resuelve el bloqueo al procesar pagos en segundo plano.} \\
-		Pérdida de señal de 15 a 60 min & \guia{No cambia, requiere almacenamiento local.} & \guia{No cambia. Sin conexión no llegan las lecturas.} & \guia{No cambia. Las solicitudes necesitan conexión.} & \guia{No cambia sin una cola local en las tabletas.} \\
-		Actualizar sin detener el sistema & \guia{No cambia. Se despliega toda la aplicacion.} & \guia{Resuelve con despliegues independientes y replicas.} & \guia{Resuelve con actualizaciones graduales por servicio.} & \guia{Resuelve con replicas y mensajes pendientes en cola.} \\
-		Equipo de 3 desarrolladores & \guia{Resuelve. Un solo proyecto facilita el mantenimiento.} & \guia{Empeora. Requiere coordinar varios servicios.} & \guia{Empeora. Aumenta las interfaces y pruebas} & \guia{Empeora. Exige administrar colas y reintentos.} \\
-		Costo de operación con 3 servidores & \guia{Resuelve. Requiere menos interfaces.} & \guia{Empeora. Los servicios adicionales consumen recursos.} & \guia{Aumentan los procesos y la supervicion.} & \guia{Empeora. El gestor de mensajes requiere recursos adicionales.} \\
+		Portal saturado que bloquea el envío de lecturas & No cambia. Los modulos comparten los recursos & Resuelve si se aislan los recursos de lecturas. & Resuelve al escalar el protal por separado. & Revuelve al encolar lecturas y aislar su recepcion. \\
+		Pasarela de pagos que tarda hasta 25 s & No cambia si matiene la espera bloqueante. & Resuelve si el servicio de pagos aisla la espera. & No cambia. El solicitante sigue esperando. & Resuelve el bloqueo al procesar pagos en segundo plano. \\
+		Pérdida de señal de 15 a 60 min & No cambia, requiere almacenamiento local. & No cambia. Sin conexión no llegan las lecturas. & No cambia. Las solicitudes necesitan conexión. & No cambia sin una cola local en las tabletas. \\
+		Actualizar sin detener el sistema & No cambia. Se despliega toda la aplicacion. & Resuelve con despliegues independientes y replicas. & Resuelve con actualizaciones graduales por servicio. & Resuelve con replicas y mensajes pendientes en cola. \\
+		Equipo de 3 desarrolladores & Resuelve. Un solo proyecto facilita el mantenimiento. & Empeora. Requiere coordinar varios servicios. & Empeora. Aumenta las interfaces y pruebas & Empeora. Exige administrar colas y reintentos. \\
+		Costo de operación con 3 servidores & Resuelve. Requiere menos interfaces. & Empeora. Los servicios adicionales consumen recursos. & Aumentan los procesos y la supervicion. & Empeora. El gestor de mensajes requiere recursos adicionales. \\
 		\bottomrule
 	\end{tabularx}
 	\renewcommand{\arraystretch}{1}
@@ -142,13 +142,13 @@
 \end{respuesta}
 
 \begin{respuesta}[a.2 -- Decisión y opciones descartadas]
-	\textbf{Opción elegida (o combinación):} \guia{Eligiria un monolito modular combinado con una cola de mensajes. Mantendira el calculo de plantillas en modulos separados, mientras que el procesamiento de pagos y el envio de SMS se realizarian de forma sincronica mediante RabbitMQ. Ademas, las tabletas guardarian las lecturas}
+	\textbf{Opción elegida (o combinación):} Eligiria un monolito modular combinado con una cola de mensajes. Mantendira el calculo de plantillas en modulos separados, mientras que el procesamiento de pagos y el envio de SMS se realizarian de forma sincronica mediante RabbitMQ. Ademas, las tabletas guardarian las lecturas localmente durante los cortes de señal de hasta una hora y las enviarian al recuperr la conexion.
 	\vspace{0.8cm}
 
-	\textbf{Por qué descarto cada una de las otras opciones (con datos del caso):} \guia{...}
+	\textbf{Por qué descarto cada una de las otras opciones (con datos del caso):} Descarto el monolito modular por si solo porque seguiria existiendo el riesgo de saturacion cuando miles de ciudadanos consulten sus deudas del 1 al 5 de cada mes. Descarto SOA por el trabajo adicional de integracion para un equipo de apenas 3 desarrolladores. Los microservicios sincronos mantendrian la espera de hasta 25 segundos en las solicitudes de pago. Finalmente, dividir todas las funciones en microservicios con colas aumentaria la complejidad de administracion y el consumo de recursos, considerando que solamente se dispone de 3 servidores.
 	\vspace{1.6cm}
 
-	\textbf{Qué pierdo al elegir esta opción:} \guia{...}
+	\textbf{Qué pierdo al elegir esta opción:} Pierdo la posibilidad de actualizar y escalar cada modulo del monolito de manera independiente. Tambien debo administrar la cola de mensajes, controlar los reintentos para evitar cobros duplicados y manejar pagos pendientes mientras llega la confirmacion de la pasarela.
 	\vspace{0.8cm}
 \end{respuesta}
 
@@ -156,21 +156,103 @@
 \inciso{b}{1,5/10} Dibuja los componentes de la opción que elegiste y cómo se comunican. Distingue con líneas distintas la comunicación síncrona de la asíncrona, e indica qué funciones del caso separas y cuáles dejas juntas.
 
 \begin{respuesta}[b.1 -- Diagrama de componentes y comunicación]
-	\guia{Reemplace el esqueleto por su diagrama. Use líneas continuas para comunicación sincrónica y discontinuas para asíncrona.}
-
 	\begin{center}
-		\begin{tikzpicture}[
-			comp/.style={draw=uteqBlue, fill=uteqBlue!6, rounded corners=2pt, minimum width=3cm, minimum height=0.9cm, align=center, font=\small},
-			sinc/.style={-{Stealth}, thick, uteqBlue},
-			asinc/.style={-{Stealth}, thick, dashed, uteqTeal}
-			]
-			\node[comp] (c1) {Componente 1};
-			\node[comp, right=1.6cm of c1] (c2) {Componente 2};
-			\node[comp, below=1.2cm of c1] (c3) {Componente 3};
-			\draw[sinc] (c1) -- node[above, font=\scriptsize]{protocolo} (c2);
-			\draw[asinc] (c1) -- node[left, font=\scriptsize]{evento} (c3);
-		\end{tikzpicture}
-	\end{center}
+    \begin{tikzpicture}[
+        comp/.style={
+            draw=uteqBlue,
+            fill=uteqBlue!6,
+            rounded corners=2pt,
+            minimum width=3cm,
+            minimum height=1cm,
+            align=center,
+            font=\small
+        },
+        sinc/.style={-{Stealth}, thick, uteqBlue},
+        asinc/.style={-{Stealth}, thick, dashed, uteqTeal},
+        etiqueta/.style={font=\scriptsize, align=center}
+    ]
+
+    % Usuarios
+    \node[comp] (tablet) at (0,0)
+    {Tabletas\\Almacenamiento local};
+
+    \node[comp] (ciudadano) at (5,0)
+    {Ciudadano};
+
+    % Aplicacion principal
+    \node[comp] (lecturas) at (0,-2.5)
+    {Servicio de\\lecturas};
+
+    \node[comp] (monolito) at (5,-2.5)
+    {Monolito modular\\Portal ciudadano\\Calculo de planillas};
+
+    % Base de datos y mensajeria
+    \node[comp] (bd) at (0,-5)
+    {PostgreSQL};
+
+    \node[comp] (cola) at (5,-5)
+    {RabbitMQ\\Colas de mensajes};
+
+    % Procesos independientes
+    \node[comp] (pagos) at (2.5,-7.5)
+    {Procesamiento\\de pagos};
+
+    \node[comp] (sms) at (7.5,-7.5)
+    {Notificaciones\\SMS};
+
+    % Proveedores externos
+    \node[comp] (pasarela) at (2.5,-10)
+    {Pasarela de pagos};
+
+    \node[comp] (proveedor) at (7.5,-10)
+    {Proveedor SMS};
+
+    % Comunicacion sincronica
+    \draw[sinc] (tablet) --
+    node[right,etiqueta]{REST al recuperar\\la conexion} (lecturas);
+
+    \draw[sinc] (ciudadano) --
+    node[right,etiqueta]{HTTPS} (monolito);
+
+    \draw[sinc] (lecturas) --
+    node[left,etiqueta]{SQL} (bd);
+
+    \draw[sinc] (monolito) --
+    node[above,sloped,etiqueta]{Consulta SQL} (bd);
+
+    \draw[sinc] (pagos) --
+    node[right,etiqueta]{REST} (pasarela);
+
+    \draw[sinc] (sms) --
+    node[right,etiqueta]{REST} (proveedor);
+
+    % Comunicacion asincronica
+    \draw[asinc] (monolito.south west) --
+    node[left,etiqueta]{Solicitar\\pago} (cola.north west);
+
+    \draw[asinc] (cola.north east) --
+    node[right,etiqueta]{Actualizar\\deuda} (monolito.south east);
+
+    \draw[asinc] (cola) --
+    node[left,etiqueta]{Procesar pago} (pagos);
+
+    \draw[asinc] (pagos.east) to[bend right=20]
+    node[right,etiqueta]{Pago confirmado} (cola.south);
+
+    \draw[asinc] (cola) --
+    node[right,etiqueta]{Enviar SMS} (sms);
+
+    % Leyenda
+    \draw[sinc] (-1,-11.5) -- (0.5,-11.5);
+    \node[etiqueta,right] at (0.5,-11.5)
+    {Comunicacion sincrona};
+
+    \draw[asinc] (4.5,-11.5) -- (6,-11.5);
+    \node[etiqueta,right] at (6,-11.5)
+    {Comunicacion asincrona};
+
+    \end{tikzpicture}
+    \end{center}
 \end{respuesta}
 
 \begin{respuesta}[b.2 -- Funciones separadas y funciones que quedan juntas]
@@ -179,11 +261,11 @@
 		\toprule
 		\textbf{Función del caso} & \textbf{¿Separada o junta?} & \textbf{Con qué componente queda y por qué} \\
 		\midrule
-		Registro de lecturas & \guia{...} & \guia{...} \\
-		Cálculo de planillas & \guia{...} & \guia{...} \\
-		Cobro en línea & \guia{...} & \guia{...} \\
-		Notificaciones por SMS & \guia{...} & \guia{...} \\
-		Portal ciudadano & \guia{...} & \guia{...} \\
+		Registro de lecturas & Separada & Se ejecuta en un servicio independiente para que las 18\,000 lecturas diarias puedan reguistrarse sin depender de la saturacion del portal. \\
+		Cálculo de planillas & Junta & Permanece dentro del monolito modular porque comparte informacion con el portal y permite reducir el trabajo de mantenimiento de los 3 desarrolladores \\
+		Cobro en línea & Separada & Un proceso independiente consume las solicitudes de RabbitMQ y espera la respuesta de la pasarela durante hasta 25 segundos sin bloquear la pantalla. \\
+		Notificaciones por SMS & Separada & Un proceso consume los mensajes de pago confirmados. Si el proveedor falla, se puede reintentar el envio sin interrumpir las demas funciones. \\
+		Portal ciudadano & Junta & Permanece con el modulo de planillas para consultar directamente las dudas y evitar comunicaciones innecesarias entre servicios. \\
 		\bottomrule
 	\end{tabularx}
 	\renewcommand{\arraystretch}{1}
@@ -199,10 +281,10 @@
 		\toprule
 		\textbf{Interacción} & \textbf{Síncrona o asíncrona} & \textbf{Tecnología} & \textbf{Si el receptor está caído} & \textbf{Justificación con datos del caso} \\
 		\midrule
-		1. Un lecturista envía una lectura desde su tableta & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		2. El portal solicita el cobro a la pasarela de pagos & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		3. Un ciudadano consulta su deuda & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		4. Al confirmarse un pago, se envía el SMS y se actualiza la deuda & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		1. Un lecturista envía una lectura desde su tableta & Asincrona & Cola local y REST & La lectura queda guardada en la tableta hasta recuperar la conexión o el servicio. & Los cortes de señal duran entre 15 y 60 minutos. El lecturista puede continuar trabajando sin perder las lecturas. \\
+		2. El portal solicita el cobro a la pasarela de pagos & Asincrona & RabbitMQ y REST & El cobro queda pendiente. Se verifica su estado antes de reintentar para evitar duplicados. & La pasarela tarda 25 segundos. El portal puede seguir atendiendo consultas mientras se procesa el pago. \\
+		3. Un ciudadano consulta su deuda & Sincrona & REST & Se limita el tiempo de espera y se informa que la consulta no esta disponible. & Del 1 al 5 de cada mes existen miles de consultas. El ciudadano necesita conocer el valor actualizado antes de pagar \\
+		4. Al confirmarse un pago, se envía el SMS y se actualiza la deuda & Asincrona & RabbitMQ & Cada cola conserva sus mensajes hasta que el consumidor correspondiente vuelva a funcionar. & El proveedor de SMS es externo. Si falla, la deuda puede actualizarse sin esperar el envio de la notificacion. \\
 		\bottomrule
 	\end{tabularx}
 	\renewcommand{\arraystretch}{1}
@@ -210,8 +292,8 @@
 \end{respuesta}
 
 \begin{respuesta}[c.2 -- ¿Cola de mensajes o registro de eventos?]
-	\textbf{Para las interacciones asíncronas elijo:} \guia{cola de mensajes / registro de eventos / ambos.}\\
-	\textbf{Justificación (orden de los mensajes, si hay que volver a leer eventos pasados, número de consumidores, costo de operación):} \guia{...}
+	\textbf{Para las interacciones asíncronas elijo:} Cola de mensajes mediante RabbitMQ y almacenamiento local de lecturas pendientes en la tableta.\\
+	\textbf{Justificación (orden de los mensajes, si hay que volver a leer eventos pasados, número de consumidores, costo de operación):} Eligiria RabbitMQ porque AguaClara necesita procesar solicitudes de cobro y distribuir confirmaciones de pago. Utilizaria dos colas independientes para las confirmaciones: una para actualizar la deuda y otra para enviar el SMS. Asi, ambos consumidores reciben el mensaje aunque uno de ellos este fuera de servicio. Mantendria el orden de las operaciones correspondientes a una misma planilla mediante identificadores y validaciones de estado. Tambien controlaria los mensajes repetidos para evitar aplicar dos veces un mismo pago.
 	\vspace{1.2cm}
 \end{respuesta}
 
@@ -224,7 +306,7 @@
 		\toprule
 		\textbf{Contenedor (servicio)} & \textbf{Servidor} & \textbf{Red(es)} & \textbf{Volumen} & \textbf{Por qué ahí} \\
 		\midrule
-		\guia{...} & \guia{S1/S2/S3} & \guia{...} & \guia{sí/no} & \guia{...} \\
+		\guia{} & \guia{S1/S2/S3} & \guia{...} & \guia{sí/no} & \guia{...} \\
 		\guia{...} & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
 		\guia{...} & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
 		\guia{...} & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
