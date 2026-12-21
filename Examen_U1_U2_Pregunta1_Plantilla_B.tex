@@ -82,10 +82,10 @@
 \renewcommand{\arraystretch}{1.5}
 \begin{tabularx}{\linewidth}{@{}L{3.6cm}Y@{}}
 	\toprule
-	\textbf{Estudiante:} &  \\
-	\textbf{Cédula:} &  \\
+	\textbf{Estudiante:} & Zambrano Triviño Leonel Leonidas \\
+	\textbf{Cédula:} & 0959420142 \\
 	\textbf{Paralelo:} & B \\
-	\textbf{Fecha:} &  \\
+	\textbf{Fecha:} & 21/12/2026 \\
 	\textbf{Docente:} & Gleiston Cicerón Guerrero Ulloa \\
 	\bottomrule
 \end{tabularx}
@@ -306,21 +306,23 @@
 		\toprule
 		\textbf{Contenedor (servicio)} & \textbf{Servidor} & \textbf{Red(es)} & \textbf{Volumen} & \textbf{Por qué ahí} \\
 		\midrule
-		\guia{} & \guia{S1/S2/S3} & \guia{...} & \guia{sí/no} & \guia{...} \\
-		\guia{...} & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		\guia{...} & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
-		\guia{...} & \guia{...} & \guia{...} & \guia{...} & \guia{...} \\
+		Monolito modular & S1 & web & No & Agrupa el portal y el cálculo de planillas. \\
+        Procesador de pagos & S1 & web & No & Procesa los cobros sin bloquear el portal. \\
+        Procesador de SMS & S1 & web & No & Procesa las notificaciones pendientes de forma independiente. \\
+        Servicio de lecturas & S2 & lecturas & No & Recibe las 18\,000 lecturas diarias sin compartir recursos con el portal. \\
+        PostgreSQL & S3 & datos & Sí & Conserva las lecturas, planillas y pagos en el volumen pgdata. \\
+        RabbitMQ & S3 & datos & Sí & Conserva los mensajes persistentes en el volumen mqdata. \\
 		\bottomrule
 	\end{tabularx}
 	\renewcommand{\arraystretch}{1}
-	\guia{Agregue las filas que necesite.}
+	Utilizaria un archivo de docker compose por cada servidor. Los contenedoresde S1 compartirian la red web, el servicio de S2 utilizaria la red lecturas y los contenedores de S3 compartirian la red datos. La comunicación entre servidores se realizaria mediante sus direcciones IP privadas, permitiendo unicamente los puertos necesarios para acceder a PostgreSQL y RabbitMQ.
 \end{respuesta}
 
 \begin{respuesta}[d.2 -- Justificación]
-	\textbf{Cómo evito que el portal afecte al envío de lecturas:} \guia{...}
+	\textbf{Cómo evito que el portal afecte al envío de lecturas:} Ubicaría el portal en S1 y el servicio de lecturas en S2 para que no compartan procesador ni memoria. De esta manera, cuando se produzacan miles de consultas entre el 1 y 5 de cada mes, los 12 lecturistas podran continuar enviando sus registros. Tambien limitaria las conexiones del portal a PostgreSQL y reservaria conexiones para las lecturas, ya que ambos servicios utilizan la misma base de datos.
 	\vspace{0.8cm}
 
-	\textbf{Cómo actualizo un servicio sin perder datos:} \guia{...}
+	\textbf{Cómo actualizo un servicio sin perder datos:} Generaria una nueva imagen docker del servicio que necesite actualizar y reemplazaria unicamente su contenedor mediante docker compose. Los datos de PostgreSQL y RabbitMQ permanecerian en los volumenes pgdata y mqdata, respectivamente, sin elimininarlos mediante la actualización.
 	\vspace{0.8cm}
 \end{respuesta}
 
@@ -328,14 +330,14 @@
 \inciso{e}{1,25/10, Unidad I} Cuando un lecturista pierde la señal durante 60 minutos, el sistema queda dividido en dos partes que no se comunican. Decide qué debe priorizar el sistema en ese momento: \textbf{seguir registrando lecturas}, aunque la sede central vea datos desactualizados (disponibilidad), o \textbf{rechazar registros} hasta que vuelva la conexión (consistencia). Justifica tu decisión con el modelo CAP. Explica cómo se pondrían de acuerdo los datos cuando vuelva la conexión, por ejemplo qué pasa si la lectura del mismo medidor se registró dos veces.
 
 \begin{respuesta}[e -- Decisión según el modelo CAP]
-	\textbf{Mi sistema prioriza:} \guia{disponibilidad (AP) / consistencia (CP).}\\
-	\textbf{Justificación con el modelo CAP y los datos del caso:} \guia{...}
+	\textbf{Mi sistema prioriza:} Disponibilidad.\\
+	\textbf{Justificación con el modelo CAP y los datos del caso:} Cuando un lecturista pierde la conexion durante una hora, debe poder continuar registrando las lecturas desde su tableta. Considerando que AguaClara registran 18 000 lecuras diarias con 12 lecturistas, detener el trabajo ocasionaria retrasos. Por ello, se acepta que la sede central tengainformacion temporalmente desactualizada.
 	\vspace{1.0cm}
 
-	\textbf{Cómo se reconcilian los datos al volver la conexión:} \guia{...}
+	\textbf{Cómo se reconcilian los datos al volver la conexión:} Las lecturas se almacenan temporalmente en la tableta. Cuando regresa la conexión, se envian automaticamente al servidor. Una vez confirmado su almacenamiento en PostgreSQL, se marcan como sincronizados, alcanzando asi la consistencia eventual.
 	\vspace{1.0cm}
 
-	\textbf{Cómo evito que una lectura quede registrada dos veces:} \guia{...}
+	\textbf{Cómo evito que una lectura quede registrada dos veces:} Cada lectura recibe un identificador unico (UUID). Si el servidor recibe nuevamente el mismo identificador, evita registrarlo otra vez mediante una restriccion de unidad en PostgreSQL. Si existen dos valores diferentes para el mismo medidor y periodo, se revisan antes de generar la planilla.
 	\vspace{0.8cm}
 \end{respuesta}
 
